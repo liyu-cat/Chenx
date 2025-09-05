@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>约稿模板 - 辰星制作</title>
+    <style>
+        /* 所有现有样式保持不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #ffffff 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #2c3e50;
+            overflow-x: hidden;
+            padding-bottom: 70px; /* 为底部标签栏留出空间 */
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+        .header {
+            margin-bottom: 40px;
+        }
+        .title {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        .artist {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-style: italic;
+            color: #4b6cb7;
+        }
+        /* 主按钮样式 */
+        .main-button {
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        .main-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        .main-button:active {
+            transform: translateY(0);
+        }
+        /* iOS风格弹窗动画 */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.1);
+            transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .popup.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+        /* 弹窗内容 */
+        .popup-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 650px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            max-height: 80vh; /* 限制弹窗最大高度 */
+            overflow-y: auto; /* 允许垂直滚动 */
+        }
+        .popup.active .popup-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 进度条样式 */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        .progress-text {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #4b6cb7;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+            width: 0%;
+            transition: width 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 5px;
+        }
+        /* 条款内容样式 */
+        .term-content h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        .term-content p {
+            color: #34495e;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            text-align: left;
+            padding: 0 10px;
+        }
+        /* 按钮组样式 */
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        /* 按钮样式 */
+        .action-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .primary-btn {
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            color: white;
+        }
+        .secondary-btn {
+            background: #e0e0e0;
+            color: #2c3e50;
+        }
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+        }
+        .action-btn:active {
+            transform: translateY(0);
+        }
+        /* 成功消息样式 */
+        .success-message {
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            margin-top: 40px;
+            display: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.8s ease;
+        }
+        .success-message h2 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        .success-message p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        /* 模板选择页面 */
+        .template-page {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.8s ease;
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .template-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        .template-card:hover {
+            transform: translateY(-8px);
+        }
+        .template-img-container {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        .template-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .template-card:hover .template-img {
+            transform: scale(1.05);
+        }
+        .template-info {
+            padding: 20px;
+        }
+        .template-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .template-desc {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .template-price {
+            font-weight: bold;
+            color: #4b6cb7;
+            font-size: 1.2rem;
+        }
+        /* 跳转页面 */
+        .redirect-page {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+            animation: fadeIn 1s ease;
+        }
+        .redirect-page h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #46cb7, #182848);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #4b6cb7;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin: 30px auto;
+        }
+        /* 模板详情页面 */
+        .template-detail-page {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .back-btn {
+            background: #4b6cb7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #3a5999;
+            transform: translateX(-3px);
+        }
+        .detail-content {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .detail-img-container {
+            height: 400px;
+            overflow: hidden;
+        }
+        .detail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .detail-info {
+            padding: 30px;
+        }
+        .detail-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .detail-desc {
+            color: #34495e;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        .detail-price {
+            font-weight: bold;
+            color: #4b6cb7;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+        .features-list {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .features-list h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .features-list ul {
+            list-style-type: none;
+        }
+        .features-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        .features-list li:before {
+            content: "✓";
+            color: #4b6cb7;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .order-btn {
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.3);
+        }
+        .order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(75, 108, 183, 0.4);
+        }
+        /* 新增：开发人员按钮样式（固定右下角） */
+        .developer-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 70px; /* 调整位置，避免与底部标签栏重叠 */
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            z-index: 999; /* 低于弹窗z-index，避免遮挡弹窗 */
+        }
+        .developer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        /* 新增：开发人员名单弹窗内容样式 */
+        .developer-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .developer-list h3 {
+            color: #4b6cb7;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .developer-list ul {
+            list-style-type: none;
+            gap: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .developer-list li {
+            color: #34495e;
+            font-size: 1.1rem;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        /* 新增：配件说明和命名牌样式 */
+        .accessories-section {
+            margin: 25px 0;
+            text-align: left;
+        }
+        .accessories-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .accessories-list {
+            list-style-type: none;
+        }
+        .accessories-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+        .accessories-list li:before {
+            content: "•";
+            color: #4b6cb7;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        .nameplate-section {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: left;
+        }
+        .nameplate-section h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        .nameplate-content {
+            color: #34495e;
+            font-style: italic;
+        }
+        /* 新增：收藏按钮样式 */
+        .favorite-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+        .favorite-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        .favorite-btn.favorited {
+            background: #4b6cb7;
+        }
+        /* 新增：底部标签栏样式 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 900;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+        }
+        .tab-item.active {
+            color: #4b6cb7;
+        }
+        .tab-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .tab-label {
+            font-size: 0.8rem;
+        }
+        /* 新增：个人页面样式 */
+        .profile-page {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+            padding: 20px;
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+        .profile-name {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4b6cb7;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .profile-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        /* 新增：收藏页面样式 */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .favorite-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .favorite-card:hover {
+            transform: translateY(-5px);
+        }
+        .favorite-img-container {
+            height: 150px;
+            overflow: hidden;
+        }
+        .favorite-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .favorite-info {
+            padding: 15px;
+        }
+        .favorite-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        .favorite-price {
+            font-weight: bold;
+            color: #4b6cb7;
+            margin-bottom: 10px;
+        }
+        /* 新增：订单页面样式 */
+        .order-page {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+            padding: 20px;
+        }
+        .order-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .order-form {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            border-color: #4b6cb7;
+            outline: none;
+        }
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-submit {
+            background: linear-gradient(45deg, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .form-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(75, 108, 183, 0.4);
+        }
+        /* 新增：查看条款按钮样式 */
+        .view-terms-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+        .view-terms-btn:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .popup-content {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+            
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-img-container {
+                height: 250px;
+            }
+            
+            .detail-title {
+                font-size: 1.6rem;
+            }
+            
+            .detail-info {
+                padding: 20px;
+            }
+            
+            /* 响应式调整开发人员按钮 */
+            .developer-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                right: 15px;
+                bottom: 65px;
+            }
+            
+            .profile-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .favorites-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 初始页面 -->
+    <div class="container" id="mainContainer">
+        <div class="header">
+            <h1 class="title">约稿模板系统</h1>
+            <p class="subtitle">快速、便捷的约稿流程管理</p>
+            <div class="artist">
+                <span>由辰星制作</span>
+            </div>
+        </div>
+        
+        <button class="main-button" id="mainActionBtn">开始选择</button>
+        
+        <div class="success-message" id="successMessage">
+            <h2>🎉 恭喜！</h2>
+            <p>您已成功阅读并同意所有条款，接下来请选择您中意的模板。</p>
+        </div>
+        
+        <!-- 新增：查看条款按钮 -->
+        <button class="view-terms-btn" id="viewTermsBtn" style="display: none;">再次查看条款</button>
+    </div>
+
+    <!-- 新增：开发人员按钮（固定右下角） -->
+    <button class="developer-btn" id="developerBtn">开发人员</button>
+
+    <!-- 新增：开发人员名单弹窗 -->
+    <div class="popup" id="developerPopup">
+        <div class="popup-content">
+            <h2>开发人员名单</h2>
+            <div class="developer-list">
+                <h3>制作团队</h3>
+                <ul>
+                    <li>创建时间：2025年8月25日</li>
+                    <li>项目负责人：辰星</li>
+                    <li>前端开发：辰星、AAA.黎域（开学勿踢😁）</li>
+                    <li>UI设计：辰星、AAA.黎域（开学勿踢😁）</li>
+                    <li>测试维护（排名不分前后）：辰星（Q：1163865193）、AAA.黎域（开学勿踢😁）（Q：194521916）苏白晨（Q：3931467374）</li>
+                    <li>测试用户（排名不分前后）：辰星（Q：1163865193）、AAA.黎域（开学勿踢😁）（Q：194521916）、焱星（Q：3843753016）、洛血（Q：3759496905）、牢雪狐（Q：1482577572）、苏白晨（Q：3931467374）</li>
+                    <li>协助 AI：DeepSeek、豆包</li>
+                    <!-- 可根据实际情况补充或修改名单 -->
+                </ul>
+            </div>
+            <div class="button-group">
+                <button class="action-btn secondary-btn" onclick="closePopup('developerPopup')">退出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 跳转页面 -->
+    <div class="redirect-page" id="redirectPage">
+        <h1>正在跳转到模板选择页面...</h1>
+        <div class="loader"></div>
+        <p>您已完成条款阅读，正在为您跳转</p>
+    </div>
+    
+    <!-- 模板选择页面 -->
+    <div class="template-page" id="templatePage">
+        <div class="header">
+            <h1 class="title">模板选择</h1>
+            <p class="subtitle">请选择您喜欢的约稿模板</p>
+            
+            <div class="filter-container">
+                <button class="action-btn primary-btn filter-btn active">全部</button>
+                <button class="action-btn secondary-btn filter-btn">待开发</button>
+                <button class="action-btn secondary-btn filter-btn">待开发</button>
+                <button class="action-btn secondary-btn filter-btn">待开发</button>
+            </div>
+        </div>
+        
+        <div class="template-grid">
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/sXCQn9Ty/2-0.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】十字架2.0</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的十字架2.0模板，价格实惠，拥有基础配件</p>
+                    <div class="template-price">¥3+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="cross">查看此模板</button>
+                </div>
+            </div>
+            
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/mD93kg5Z/image.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】我操，恶俗啊</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的模板，语言带有攻击性，没有基础配件</p>
+                    <div class="template-price">¥4+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="vulgar">查看此模板</button>
+                </div>
+            </div>
+            
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/pVGVrJKT/image.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】快夸我（其实是"乖狗狗"）</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的模板，有一些配件（但不全）</p>
+                    <div class="template-price">¥4+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="praise">查看此模板</button>
+                </div>
+            </div>
+            
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/L4BfbwdW/image.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】语音条</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的模板，比较有趣，但没有基础配件</p>
+                    <div class="template-price">¥3+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="voice">查看此模板</button>
+                </div>
+            </div>
+            
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/y69nYvMh/image.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】我投降</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的模板，此模板比较适合表情包使用，有基础配件</p>
+                    <div class="template-price">¥5+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="surrender">查看此模板</button>
+                </div>
+            </div>
+            
+            <div class="template-card">
+                <div class="template-img-container">
+                    <img src="https://i.postimg.cc/jjbtmgY8/x4.png" alt="模板" class="template-img">
+                </div>
+                <div class="template-info">
+                    <h3 class="template-title">【巉柚】我们都在用力的活着（其一）</h3>
+                    <p class="template-desc">来自"坐忘道聚集地"的模板，没有基础配件</p>
+                    <div class="template-price">¥4+</div>
+                    <button class="action-btn primary-btn select-btn" data-template="living">查看此模板</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模板详情页面 -->
+    <div class="template-detail-page" id="templateDetailPage">
+        <div class="detail-header">
+            <button class="back-btn" id="backToTemplates">
+                <span>←</span> 返回模板列表
+            </button>
+            <h1 class="title">模板详情</h1>
+            <div></div> <!-- 空div用于保持flex布局平衡 -->
+        </div>
+        
+        <div class="detail-content">
+            <div class="detail-img-container">
+                <img id="detailImg" src="" alt="模板详情图" class="detail-img">
+            </div>
+            
+            <div class="detail-info">
+                <h2 id="detailTitle" class="detail-title"></h2>
+                <p id="detailDesc" class="detail-desc"></p>
+                <div id="detailPrice" class="detail-price"></div>
+                
+                <!-- 新增：配件说明 -->
+                <div class="accessories-section">
+                    <h3>配件说明</h3>
+                    <ul id="detailAccessories" class="accessories-list">
+                        <!-- 动态生成 -->
+                    </ul>
+                </div>
+                
+                <!-- 新增：命名牌 -->
+                <div class="nameplate-section">
+                    <h3>命名牌</h3>
+                    <p id="detailNameplate" class="nameplate-content"></p>
+                </div>
+                
+                <div class="features-list">
+                    <h3>模板特点</h3>
+                    <ul id="detailFeatures">
+                        <!-- 动态生成 -->
+                    </ul>
+                </div>
+                
+                <!-- 新增：收藏按钮 -->
+                <button class="favorite-btn" id="favoriteBtn">
+                    <span>❤</span> 收藏此模板
+                </button>
+                
+                <button class="order-btn" id="orderBtn">立即订购</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 个人页面 -->
+    <div class="profile-page" id="profilePage">
+        <div class="profile-header">
+            <div class="profile-avatar">🐾</div>
+            <h2 class="profile-name">用户昵称</h2>
+            <p class="subtitle">欢迎来到个人中心</p>
+        </div>
+        
+        <div class="profile-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="favoritesCount">0</div>
+                <div class="stat-label">收藏</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">0</div>
+                <div class="stat-label">订单</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">0</div>
+                <div class="stat-label">消息</div>
+            </div>
+        </div>
+        
+        <div class="profile-actions">
+            <button class="action-btn primary-btn" onclick="showFavorites()">我的收藏</button>
+            <button class="action-btn secondary-btn">我的订单</button>
+            <button class="action-btn secondary-btn" onclick="resetTerms()">重新阅读条款</button>
+            <button class="action-btn secondary-btn" onclick="showTermsAgain()">再次查看条款</button>
+            <button class="action-btn secondary-btn">帮助中心</button>
+        </div>
+    </div>
+    
+    <!-- 收藏弹窗 -->
+    <div class="popup" id="favoritesPopup">
+        <div class="popup-content">
+            <h2>我的收藏</h2>
+            <div id="favoritesContainer" class="favorites-grid">
+                <!-- 动态生成收藏内容 -->
+                <p id="noFavoritesText" style="text-align: center; grid-column: 1 / -1; padding: 20px; color: #7f8c8d;">
+                    您还没有收藏任何模板
+                </p>
+            </div>
+            <div class="button-group">
+                <button class="action-btn secondary-btn" onclick="closePopup('favoritesPopup')">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 订单页面 -->
+    <div class="order-page" id="orderPage">
+        <div class="order-header">
+            <h1 class="title">立即订购</h1>
+            <p class="subtitle" id="orderTemplateTitle">模板名称</p>
+        </div>
+        
+        <div class="order-form">
+            <div class="form-group">
+                <label class="form-label">您的称呼</label>
+                <input type="text" class="form-input" placeholder="请输入您的姓名或昵称">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">联系方式</label>
+                <input type="text" class="form-input" placeholder="QQ/微信/手机号">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">需求描述</label>
+                <textarea class="form-textarea" placeholder="请详细描述您的需求，包括风格、颜色偏好等"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">交付时间</label>
+                <select class="form-select">
+                    <option value="">请选择期望交付时间</option>
+                    <option value="3">3天内</option>
+                    <option value="7">一周内</option>
+                    <option value="14">两周内</option>
+                    <option value="30">一个月内</option>
+                </select>
+            </div>
+            
+            <button class="form-submit" onclick="submitOrder()">提交订单</button>
+        </div>
+    </div>
+    
+    <!-- 底部标签栏 -->
+    <div class="tab-bar">
+        <div class="tab-item active" id="tabHome" onclick="switchTab('home')">
+            <div class="tab-icon">🏠</div>
+            <div class="tab-label">首页</div>
+        </div>
+        <div class="tab-item" id="tabProfile" onclick="switchTab('profile')">
+            <div class="tab-icon">👤</div>
+            <div class="tab-label">个人</div>
+        </div>
+    </div>
+
+    <!-- 前置确认弹窗 -->
+    <div class="popup" id="confirmPopup">
+        <div class="popup-content">
+            <h2>欢迎使用约稿模板系统</h2>
+            <p>在开始之前，请您仔细阅读并同意以下条款，这对双方都有帮助。</p>
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="skipTerms()">直接进入模板</button>
+                <button class="action-btn secondary-btn" onclick="startTerms()">阅读条款后进入</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 条款弹窗 1-7 (已存在) -->
+    <div class="popup" id="term1">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 1/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term1-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>基础规则</h2>
+                <p>封面中出现的任何带有金额（例如：【3r】之类）皆与实际付款没有任何联系（有一些标明金额数字的一般是购买模板的金额）。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(2)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="closePopup('term1')">返回</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term2">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 2/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term2-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>模板来源及限制</h2>
+                <p>大部分模板为"画世界"中所拥有，且皆可找到。<br>在确定后（即输入【约稿代码】）只有两次更改机会，机会耗尽之后不可更改。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(3)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(1)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term3">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 3/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term3-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>改模规则</h2>
+                <p>稿子完成后：<br>
+                - 普通用户：1次大改，3次小改免费<br>
+                - VIP用户：1次大改，4次小改免费<br>
+                - SVIP用户：2次大改，4次小改免费<br>
+                免费机会耗尽后按复杂度收费</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(4)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(2)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term4">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 4/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term4-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>加急与普通模式</h2>
+                <p>选用普通模式时可以切换到加急模式，<br>但加急模式不可以切换到普通模式。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(5)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(3)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term5">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 5/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term5-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>支付方式</h2>
+                <p>支付方式主要有三种：<br>
+                1. 334支付（30%定金 + 30%中间金 + 40%尾款）<br>
+                2. 先付后结（100%估价先付，后续补差价）<br>
+                3. 先结后付（流程结束后一次性支付全款）</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(6)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(4)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term6">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 6/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term6-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>交付规则</h2>
+                <p>画师交付带水印图供调整使用，<br>
+                支付完成后提供清晰原图（不适用于先付后结）<br>
+                改模拥有3次免费机会，超出后收费</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(7)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(5)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term7">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 7/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term7-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>服务说明</h2>
+                <p>本平台提供约稿模板展示与选择服务，帮助用户快速完成约稿流程。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(8)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(6)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增条款弹窗 8-11 -->
+    <div class="popup" id="term8">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 8/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term8-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>版权声明</h2>
+                <p>部分封面中的兽设为别人的，均已申请版权。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(9)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(7)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term9">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 9/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term9-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>用户责任</h2>
+                <p>用户需保证提供的信息真实有效，不得利用本平台进行任何违法或不正当活动（小平台都要搞？你是在现实有多么没存在感）。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(10)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(8)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term10">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 10/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term10-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>关于设定</h2>
+                <p>提交设定时，画师会尽全力保护你的崽崽不受攻击其他违反规则行为。但请选择"原图"选项（不是原图的话会导致成品收到模糊干扰，从而导致质量下降，也会让画师浪费时间，进一步导致出图时间加长）。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="openTerm(11)">我已知晓，下一条</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(9)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="term11">
+        <div class="popup-content">
+            <div class="progress-container">
+                <div class="progress-text">条款 11/11</div>
+                <div class="progress-bar">
+                    <div class="progress" id="term11-progress"></div>
+                </div>
+            </div>
+            
+            <div class="term-content">
+                <h2>待兽为善与最终确定</h2>
+                <p>在约稿过程中请双方心平气和、好好说话，不要为了一点不值得的误差从而导致双方情绪消。（严重一点的话可以说兽圈又有瓜了）<br><br>
+                如果你点击确认，代表你已经知晓和阅读以上条例，最终解释权归画师所有。</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="action-btn primary-btn" onclick="completeProcess()">我已确认所有条款</button>
+                <button class="action-btn secondary-btn" onclick="openTerm(10)">返回上一条</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentTerm = 1;
+        const totalTerms = 11; // 更新为11个条款
+        let agreedToTerms = localStorage.getItem('agreedToTerms') === 'true'; // 从本地存储读取状态
+        let currentTemplateId = null;
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let fromFavorites = false; // 新增：标记是否从收藏页面跳转
+        
+        // 模板数据
+        const templateData = {
+            cross: {
+                title: "【巉柚】十字架2.0",
+                desc: "来自'坐忘道聚集地'的十字架2.0模板，价格实惠，拥有基础配件",
+                price: "¥3+",
+                image: "https://i.postimg.cc/sXCQn9Ty/2-0.png",
+                accessories: ["基础十字架", "装饰花纹", "可调整颜色"],
+                nameplate: "十字架2.0定制版",
+                features: [
+                    "基础十字架设计",
+                    "拥有基础配件",
+                    "Q 版风格",
+                    "巴拉巴拉",
+                    "源文件提供（这是不可能哒）"
+                ]
+            },
+            vulgar: {
+                title: "【巉柚】我操，恶俗啊",
+                desc: "来自'坐忘道聚集地'的模板，语言带有攻击性，没有基础配件（还有其他三个语言，等待着你们发现～）",
+                price: "¥4+",
+                image: "https://i.postimg.cc/mD93kg5Z/image.png",
+                accessories: ["攻击性语言选项", "多种配色方案"],
+                nameplate: "恶俗定制版",
+                features: [
+                    "Q 版风格",
+                    "多种语言可选",
+                    "巴拉巴拉",
+                    "比较适合特定受众",
+                    "源文件提供（这是不可能哒）"
+                ]
+            },
+            praise: {
+                title: "【巉柚】快夸我（其实是'乖狗狗'）",
+                desc: "来自'坐忘道聚集地'的模板，有一些配件（但不全）",
+                price: "¥4+",
+                image: "https://i.postimg.cc/pVGVrJKT/image.png",
+                accessories: ["夸奖文字", "可爱装饰", "部分配件"],
+                nameplate: "乖狗狗定制版",
+                features: [
+                    "可爱风格（也就是 Q 版）",
+                    "有部分配件提供",
+                    "阿巴阿巴",
+                    "巴拉巴拉",
+                    "源文件提供（不可能哒）"
+                ]
+            },
+            voice: {
+                title: "【巉柚】语音条",
+                desc: "来自'坐忘道聚集地'的模板，比较有趣，但没有基础配件",
+                price: "¥3+",
+                image: "https://i.postimg.cc/L4BfbwdW/image.png",
+                accessories: ["语音气泡", "多种消息样式"],
+                nameplate: "语音条定制版",
+                features: [
+                    "语音气泡设计",
+                    "趣味性表达",
+                    "适合聊天场景",
+                    "阿巴阿巴阿巴",
+                    "源文件提供（假的）"
+                ]
+            },
+            surrender: {
+                title: "【巉柚】我投降",
+                desc: "来自'坐忘道聚集地'的模板，此模板比较适合表情包使用，有基础配件",
+                price: "¥5+",
+                image: "https://i.postimg.cc/y69nYvMh/image.png",
+                accessories: ["投降白旗", "表情包配件", "多种姿势"],
+                nameplate: "投降定制版",
+                features: [
+                    "表情包设计",
+                    "拥有基础配件",
+                    "高适用性",
+                    "阿巴阿巴阿巴",
+                    "源文件提供（不可能哒）"
+                ]
+            },
+            living: {
+                title: "【巉柚】我们都在用力的活着（其一）",
+                desc: "来自'坐忘道聚集地'的模板，没有基础配件（还有其他三个语言，等待着你们发现～）",
+                price: "¥4+",
+                image: "https://i.postimg.cc/jjbtmgY8/x4.png",
+                accessories: ["情感文字", "生活场景元素"],
+                nameplate: "用力活着定制版",
+                features: [
+                    "情感表达设计",
+                    "阿巴阿巴阿巴",
+                    "深度定制选项",
+                    "多种文案配图",
+                    "源文件提供（不可能哒）"
+                ]
+            }
+        };
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainButton = document.getElementById('mainActionBtn');
+            const viewTermsBtn = document.getElementById('viewTermsBtn');
+            
+            // 根据是否同意条款设置界面状态
+            if (agreedToTerms) {
+                mainButton.textContent = '进入模板选择页面';
+                viewTermsBtn.style.display = 'block';
+            }
+            
+            mainButton.addEventListener('click', function() {
+                // 每次都先弹出选择条款的确认弹窗
+                document.getElementById('confirmPopup').classList.add('active');
+            });
+            
+            // 查看条款按钮事件
+            viewTermsBtn.addEventListener('click', function() {
+                document.getElementById('confirmPopup').classList.add('active');
+            });
+            
+            // 返回按钮事件
+            document.getElementById('backToTemplates').addEventListener('click', function() {
+                document.getElementById('templateDetailPage').style.display = 'none';
+                
+                if (fromFavorites) {
+                    // 如果是从收藏页面跳转过来的，返回个人页面
+                    switchTab('profile');
+                    fromFavorites = false; // 重置标记
+                } else {
+                    // 否则返回模板选择页面
+                    document.getElementById('templatePage').style.display = 'block';
+                }
+            });
+            
+            // 订购按钮事件
+            document.getElementById('orderBtn').addEventListener('click', function() {
+                showOrderPage();
+            });
+            
+            // 收藏按钮事件
+            document.getElementById('favoriteBtn').addEventListener('click', function() {
+                toggleFavorite();
+            });
+            
+            // 新增：开发人员按钮点击事件
+            document.getElementById('developerBtn').addEventListener('click', function() {
+                document.getElementById('developerPopup').classList.add('active');
+            });
+            
+            // 初始化收藏计数
+            updateFavoritesCount();
+        });
+        
+        // 更新进度条
+        function updateProgress(termNumber) {
+            const progressPercentage = (termNumber / totalTerms) * 100;
+            document.getElementById(`term${termNumber}-progress`).style.width = `${progressPercentage}%`;
+        }
+        
+        // 开始条款流程
+        function startTerms() {
+            closePopup('confirmPopup');
+            setTimeout(() => {
+                openTerm(1);
+            }, 300);
+        }
+        
+        // 打开特定条款
+        function openTerm(termNumber) {
+            if (termNumber < 1 || termNumber > totalTerms) {
+                alert('无效的条款编号');
+                return;
+            }
+            
+            // 关闭所有弹窗
+            document.querySelectorAll('.popup').forEach(popup => {
+                popup.classList.remove('active');
+            });
+            
+            // 打开指定条款
+            setTimeout(() => {
+                document.getElementById(`term${termNumber}`).classList.add('active');
+                updateProgress(termNumber);
+                currentTerm = termNumber;
+            }, 300);
+        }
+        
+        // 关闭弹窗
+        function closePopup(popupId) {
+            document.getElementById(popupId).classList.remove('active');
+        }
+        
+        
+        // 直接跳过条款进入模板
+        function skipTerms() {
+            agreedToTerms = true;
+            localStorage.setItem('agreedToTerms', 'true');
+            closePopup('confirmPopup');
+            showTemplatePage();
+        }
+
+        // 完成流程
+        function completeProcess() {
+            agreedToTerms = true;
+            localStorage.setItem('agreedToTerms', 'true'); // 保存到本地存储
+            closePopup('term11');
+            
+            // 更改按钮文本
+            const mainButton = document.getElementById('mainActionBtn');
+            mainButton.textContent = '进入模板选择页面';
+            
+            // 显示查看条款按钮
+            document.getElementById('viewTermsBtn').style.display = 'block';
+            
+            // 显示成功消息
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'block';
+            }, 500);
+            
+            // 自动跳转到模板选择页面
+            showTemplatePage();
+        }
+        
+        // 显示模板选择页面
+        function showTemplatePage() {
+            // 显示跳转页面
+            document.getElementById('redirectPage').style.display = 'block';
+            document.getElementById('mainContainer').style.display = 'none';
+            
+            // 模拟跳转延迟
+            setTimeout(() => {
+                document.getElementById('redirectPage').style.display = 'none';
+                document.getElementById('templatePage').style.display = 'block';
+                
+                // 初始化模板页面的事件
+                initTemplatePage();
+            }, 2500);
+        }
+        
+        // 初始化模板页面的事件
+        function initTemplatePage() {
+            // 简单的筛选功能
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有按钮的active类
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.remove('primary-btn');
+                        btn.classList.add('secondary-btn');
+                    });
+                    
+                    // 为当前点击的按钮添加active类
+                    this.classList.add('active');
+                    this.classList.remove('secondary-btn');
+                    this.classList.add('primary-btn');
+                    
+                    // 这里可以添加实际的筛选逻辑
+                    const filter = this.textContent;
+                    if (filter === '全部') {
+                        document.querySelectorAll('.template-card').forEach(card => {
+                            card.style.display = 'block';
+                        });
+                    } else {
+                        document.querySelectorAll('.template-card').forEach(card => {
+                            const title = card.querySelector('.template-title').textContent;
+                            if (title.includes(filter)) {
+                                card.style.display = 'block';
+                            } else {
+                                card.style.display = 'none';
+                            }
+                        });
+                    }
+                });
+            });
+            
+            // 选择模板按钮事件
+            document.querySelectorAll('.select-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const templateId = this.getAttribute('data-template');
+                    showTemplateDetail(templateId);
+                });
+            });
+        }
+        
+        // 显示模板详情
+        function showTemplateDetail(templateId) {
+            const template = templateData[templateId];
+            if (!template) return;
+            
+            currentTemplateId = templateId;
+            
+            // 更新详情页面内容
+            document.getElementById('detailImg').src = template.image;
+            document.getElementById('detailTitle').textContent = template.title;
+            document.getElementById('detailDesc').textContent = template.desc;
+            document.getElementById('detailPrice').textContent = template.price;
+            
+            // 更新配件列表
+            const accessoriesList = document.getElementById('detailAccessories');
+            accessoriesList.innerHTML = '';
+            
+            template.accessories.forEach(accessory => {
+                const li = document.createElement('li');
+                li.textContent = accessory;
+                accessoriesList.appendChild(li);
+            });
+            
+            // 更新命名牌
+            document.getElementById('detailNameplate').textContent = template.nameplate;
+            
+            // 更新特点列表
+            const featuresList = document.getElementById('detailFeatures');
+            featuresList.innerHTML = '';
+            
+            template.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+            
+            // 更新收藏按钮状态
+            const favoriteBtn = document.getElementById('favoriteBtn');
+            if (favorites.includes(templateId)) {
+                favoriteBtn.classList.add('favorited');
+                favoriteBtn.innerHTML = '<span>❤</span> 已收藏';
+            } else {
+                favoriteBtn.classList.remove('favorited');
+                favoriteBtn.innerHTML = '<span>❤</span> 收藏此模板';
+            }
+            
+            // 切换到详情页面
+            document.getElementById('templatePage').style.display = 'none';
+            document.getElementById('templateDetailPage').style.display = 'block';
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite() {
+            if (!currentTemplateId) return;
+            
+            const index = favorites.indexOf(currentTemplateId);
+            const favoriteBtn = document.getElementById('favoriteBtn');
+            
+            if (index === -1) {
+                // 添加到收藏
+                favorites.push(currentTemplateId);
+                favoriteBtn.classList.add('favorited');
+                favoriteBtn.innerHTML = '<span>❤</span> 已收藏';
+            } else {
+                // 从收藏中移除
+                favorites.splice(index, 1);
+                favoriteBtn.classList.remove('favorited');
+                favoriteBtn.innerHTML = '<span>❤</span> 收藏此模板';
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            
+            // 更新收藏计数
+            updateFavoritesCount();
+        }
+        
+        // 更新收藏计数
+        function updateFavoritesCount() {
+            document.getElementById('favoritesCount').textContent = favorites.length;
+        }
+        
+        // 显示收藏
+        function showFavorites() {
+    const favoritesContainer = document.getElementById('favoritesContainer');
+    const noFavoritesText = document.getElementById('noFavoritesText');
+    
+    // 清除之前的收藏卡片，但保留 noFavoritesText
+    favoritesContainer.querySelectorAll('.favorite-card').forEach(card => card.remove());
+
+    if (favorites.length === 0) {
+        noFavoritesText.style.display = 'block';
+    } else {
+        noFavoritesText.style.display = 'none';
+        
+        // 添加收藏的模板
+        favorites.forEach(templateId => {
+            const template = templateData[templateId];
+            if (!template) return;
+            
+            const card = document.createElement('div');
+            card.className = 'favorite-card';
+            card.innerHTML = `
+                <div class="favorite-img-container">
+                    <img src="${template.image}" alt="${template.title}" class="favorite-img">
+                </div>
+                <div class="favorite-info">
+                    <h3 class="favorite-title">${template.title}</h3>
+                    <div class="favorite-price">${template.price}</div>
+                    <button class="action-btn primary-btn" onclick="viewTemplate('${templateId}')">查看当前模板</button>
+                </div>
+            `;
+            
+            favoritesContainer.appendChild(card);
+        });
+    }
+    
+    // 显示收藏弹窗
+    document.getElementById('favoritesPopup').classList.add('active');
+}
+        
+        // 查看收藏的模板
+        function viewTemplate(templateId) {
+            // 关闭收藏弹窗
+            closePopup('favoritesPopup');
+            
+            // 设置标记，表示是从收藏页面跳转的
+            fromFavorites = true;
+            
+            // 切换到首页标签
+            switchTab('home');
+            
+            // 稍等片刻再显示模板详情，确保页面切换完成
+            setTimeout(() => {
+                showTemplateDetail(templateId);
+            }, 100);
+        }
+        
+        // 显示订单页面
+        function showOrderPage() {
+            if (!currentTemplateId) return;
+            
+            const template = templateData[currentTemplateId];
+            document.getElementById('orderTemplateTitle').textContent = template.title;
+            
+            // 隐藏当前页面，显示订单页面
+            document.getElementById('templateDetailPage').style.display = 'none';
+            document.getElementById('orderPage').style.display = 'block';
+        }
+        
+        // 提交订单
+        function submitOrder() {
+            alert('订单提交成功！我们会尽快与您联系。');
+            
+            // 返回模板详情页面
+            document.getElementById('orderPage').style.display = 'none';
+            document.getElementById('templateDetailPage').style.display = 'block';
+        }
+        
+        // 切换标签页
+        function switchTab(tab) {
+            // 更新标签栏状态
+            document.getElementById('tabHome').classList.remove('active');
+            document.getElementById('tabProfile').classList.remove('active');
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+            
+            // 隐藏所有页面
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('templatePage').style.display = 'none';
+            document.getElementById('templateDetailPage').style.display = 'none';
+            document.getElementById('profilePage').style.display = 'none';
+            document.getElementById('orderPage').style.display = 'none';
+            
+            // 显示选中的页面
+            if (tab === 'home') {
+                if (agreedToTerms) {
+                    document.getElementById('templatePage').style.display = 'block';
+                } else {
+                    document.getElementById('mainContainer').style.display = 'block';
+                }
+            } else if (tab === 'profile') {
+                document.getElementById('profilePage').style.display = 'block';
+            }
+        }
+        
+        // 再次查看条款
+        function showTermsAgain() {
+            document.getElementById('confirmPopup').classList.add('active');
+        }
+    
+        // 重置条款状态
+        function resetTerms() {
+            localStorage.removeItem('agreedToTerms');
+            agreedToTerms = false;
+            alert('条款状态已重置，下次进入需要重新阅读。');
+            switchTab('home');
+        }
+
+    </script>
+</body>
+</html>
